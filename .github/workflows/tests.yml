@@ -123,14 +123,14 @@ jobs:
           CYPRESS_VIDEO: true # cypress.config.js turns video off for local runs, CI records them
       - name: Save the test videos
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cypress-videos
           path: client/cypress/videos
           if-no-files-found: ignore
       - name: Save screenshots and logs (only when something failed)
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: browser-failure-details
           path: |
@@ -184,7 +184,7 @@ jobs:
         run: CHROME_PATH="$(which google-chrome)" node a11y/run-a11y.mjs http://127.0.0.1:5173
       - name: Save the Lighthouse reports
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lighthouse-reports
           path: a11y/reports
@@ -226,7 +226,7 @@ jobs:
         run: security/zap-scan.sh http://localhost:3000
       - name: Save the ZAP report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: zap-report
           path: |
@@ -271,7 +271,7 @@ jobs:
         run: node perf/run-perf.js http://localhost:3000
       - name: Save the Artillery reports
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: performance-reports
           path: perf/reports
