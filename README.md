@@ -144,7 +144,7 @@ flowchart LR
 
 The API and the database only listen on `127.0.0.1`, so the internet can reach them only through NGINX over HTTPS. See [deploy/DEPLOY.md](deploy/DEPLOY.md).
 
-### 5. Automated tests on every push (GitHub Actions)
+### 5. Automated tests on pull requests (GitHub Actions)
 
 ```mermaid
 flowchart LR
@@ -251,7 +251,7 @@ Demo logins (created by `npm run seed`):
 | `npm run test:security` | OWASP ZAP scan of every API endpoint (SEC-01, SEC-02). Needs Docker; local or test copy only |
 | `npm run test:perf` | Artillery PERF-01 (20 users, 60 s) and PERF-02 (10 orders at once). Local or test copy only |
 
-All six also run automatically on GitHub on every push (see diagram 5). [docs/TESTS.md](docs/TESTS.md) maps every test ID from the proposal to its test.
+All six also run automatically on GitHub on pull requests (see diagram 5). [docs/TESTS.md](docs/TESTS.md) maps every test ID from the proposal to its test.
 
 If Cypress fails to start from a VS Code terminal with `bad option: --ping`, run it as `env -u ELECTRON_RUN_AS_NODE npm run test:e2e`.
 
