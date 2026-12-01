@@ -1,5 +1,5 @@
 # Automated tests (proposal section 4: "automated-first approach")
-# runs on GitHub's servers on every push, and can be started by hand from the Actions tab
+# runs on GitHub's servers on pull requests and on pushes to three milestone branches, and can be started by hand from the Actions tab
 # ("Run workflow"). Six jobs, each one a separate green/red result:
 #   1. backend tests       - Jest + Supertest, models mocked          (UT-.., API-.., SEC-02/04/05)
 #   2. database tests      - against a real, fresh MariaDB            (UT-09, SEC-01/03/06/07, concurrency)
@@ -16,6 +16,9 @@ on:
   workflow_dispatch:
 
 # test-only values: a throwaway database that exists only during the run, never the real server
+permissions:
+  contents: read
+
 env:
   DB_HOST: 127.0.0.1
   DB_PORT: 3306
@@ -28,9 +31,12 @@ jobs:
   backend:
     name: 1. Backend tests (Jest + Supertest)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -41,6 +47,7 @@ jobs:
   database:
     name: 2. Database tests (real MariaDB)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     services:
       mariadb:
         image: mariadb:11
@@ -52,8 +59,10 @@ jobs:
           --health-cmd="healthcheck.sh --connect --innodb_initialized"
           --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -66,6 +75,7 @@ jobs:
   browser:
     name: 3. Browser tests (Cypress + axe-core)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     services:
       mariadb:
         image: mariadb:11
@@ -77,8 +87,10 @@ jobs:
           --health-cmd="healthcheck.sh --connect --innodb_initialized"
           --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -102,7 +114,7 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:5173/ > /dev/null && exit 0; sleep 1; done
           cat ../web.log; exit 1
       - name: Run Cypress (records a video of every test)
-        uses: cypress-io/github-action@v6
+        uses: cypress-io/github-action@f790eee7a50d9505912f50c2095510be7de06aa7 # v6.10.9
         with:
           working-directory: client
           install: false
@@ -111,14 +123,14 @@ jobs:
           CYPRESS_VIDEO: true # cypress.config.js turns video off for local runs, CI records them
       - name: Save the test videos
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: cypress-videos
           path: client/cypress/videos
           if-no-files-found: ignore
       - name: Save screenshots and logs (only when something failed)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: browser-failure-details
           path: |
@@ -130,6 +142,7 @@ jobs:
   accessibility:
     name: 4. Accessibility (real keyboard + Lighthouse)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     services:
       mariadb:
         image: mariadb:11
@@ -141,8 +154,10 @@ jobs:
           --health-cmd="healthcheck.sh --connect --innodb_initialized"
           --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -169,7 +184,7 @@ jobs:
         run: CHROME_PATH="$(which google-chrome)" node a11y/run-a11y.mjs http://127.0.0.1:5173
       - name: Save the Lighthouse reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: lighthouse-reports
           path: a11y/reports
@@ -178,6 +193,7 @@ jobs:
   security:
     name: 5. Security scan (OWASP ZAP)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     services:
       mariadb:
         image: mariadb:11
@@ -189,8 +205,10 @@ jobs:
           --health-cmd="healthcheck.sh --connect --innodb_initialized"
           --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -208,7 +226,7 @@ jobs:
         run: security/zap-scan.sh http://localhost:3000
       - name: Save the ZAP report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: zap-report
           path: |
@@ -220,6 +238,7 @@ jobs:
   performance:
     name: 6. Performance (Artillery)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     services:
       mariadb:
         image: mariadb:11
@@ -231,8 +250,10 @@ jobs:
           --health-cmd="healthcheck.sh --connect --innodb_initialized"
           --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -250,7 +271,7 @@ jobs:
         run: node perf/run-perf.js http://localhost:3000
       - name: Save the Artillery reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: performance-reports
           path: perf/reports
