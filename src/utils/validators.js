@@ -2,7 +2,9 @@
 
 // good enough check for "something@something.something", not a full RFC parser
 function validateEmail(email) {
-  if (typeof email !== 'string') return false;
+  // longer than the VARCHAR(255) column can never be saved. Checked before the regex, which needs
+  // seconds for a 100 KB text like "a@......" and would keep the whole server busy meanwhile
+  if (typeof email !== 'string' || email.length > 255) return false;
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 

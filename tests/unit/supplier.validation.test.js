@@ -18,6 +18,14 @@ describe('supplier validation (req 2.4.4)', () => {
     );
   });
 
+  test('a very long email is rejected straight away, without blocking the server', () => {
+    const started = process.hrtime.bigint();
+    const errors = validateSupplier({ supplierName: 'Acme', contactEmail: `a@${'.'.repeat(100 * 1024)} ` });
+    const ms = Number(process.hrtime.bigint() - started) / 1e6;
+    expect(errors).toContain('Contact email is not valid');
+    expect(ms).toBeLessThan(250);
+  });
+
   test('accepts a supplier with only a name, contact info is optional', () => {
     expect(validateSupplier({ supplierName: 'Acme Supplies' })).toEqual([]);
   });
