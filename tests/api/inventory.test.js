@@ -1,17 +1,14 @@
 const request = require('supertest');
-const jwt = require('jsonwebtoken');
 const createApp = require('../../src/app');
+const tokenFor = require('../helpers/tokenFor');
 const inventoryModel = require('../../src/models/inventoryModel');
 const { StockError } = require('../../src/utils/stock');
 
+jest.mock('../../src/models/userModel');
 jest.mock('../../src/models/inventoryModel');
 jest.mock('../../src/models/auditLogModel');
 
 const app = createApp();
-
-function tokenFor(userId, role) {
-  return jwt.sign({ userId, role }, process.env.JWT_SECRET);
-}
 
 const RECEIPT = { productId: 1, supplierId: 7, quantity: 25, dateReceived: '2026-10-01' };
 

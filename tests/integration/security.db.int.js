@@ -163,3 +163,21 @@ describe('SEC-07 authorization failures are logged (req 3.2.3)', () => {
     expect(rows[0].created_at).toBeInstanceOf(Date);
   });
 });
+
+// the last test on purpose: it deactivates the account the tests above use
+describe('SEC-04 role and status are checked in the database on every request (reqs 2.3.4, 2.5.7)', () => {
+  const get = (path) => request(app).get(path).set('Authorization', `Bearer ${staffToken}`);
+
+  test('SEC-04 a role change or deactivation takes effect at once, with the same token', async () => {
+    expect((await get('/api/users')).status).toBe(403);
+
+    await pool.execute("UPDATE users SET role = 'Admin' WHERE user_id = ?", [staffId]);
+    expect((await get('/api/users')).status).toBe(200);
+
+    await pool.execute("UPDATE users SET role = 'Staff' WHERE user_id = ?", [staffId]);
+    expect((await get('/api/users')).status).toBe(403);
+
+    await pool.execute('UPDATE users SET is_active = FALSE WHERE user_id = ?', [staffId]);
+    expect((await get('/api/products')).status).toBe(401);
+  });
+});

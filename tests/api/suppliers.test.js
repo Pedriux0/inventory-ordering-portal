@@ -1,18 +1,14 @@
 const request = require('supertest');
-const jwt = require('jsonwebtoken');
 const createApp = require('../../src/app');
+const tokenFor = require('../helpers/tokenFor');
 const supplierModel = require('../../src/models/supplierModel');
 const auditLogModel = require('../../src/models/auditLogModel');
 
+jest.mock('../../src/models/userModel');
 jest.mock('../../src/models/supplierModel');
 jest.mock('../../src/models/auditLogModel');
 
 const app = createApp();
-
-// makes a token the same way authController.login would, so tests dont need a real login
-function tokenFor(userId, role) {
-  return jwt.sign({ userId, role }, process.env.JWT_SECRET);
-}
 
 // a fake row as it would come back from the suppliers table
 function fakeSupplierRow(overrides = {}) {

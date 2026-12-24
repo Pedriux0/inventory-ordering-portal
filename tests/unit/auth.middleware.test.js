@@ -1,8 +1,10 @@
 const jwt = require('jsonwebtoken');
 const auditLogModel = require('../../src/models/auditLogModel');
+const userModel = require('../../src/models/userModel');
 const { authenticate, requireRole } = require('../../src/middleware/auth');
 
 jest.mock('../../src/models/auditLogModel');
+jest.mock('../../src/models/userModel');
 
 // small fake req/res, we dont need supertest here since these are plain functions
 function mockReq(overrides = {}) {
@@ -20,38 +22,73 @@ beforeAll(() => {
 });
 
 describe('authenticate middleware', () => {
-  test('rejects a request with no token', () => {
+  test('rejects a request with no token', async () => {
     const req = mockReq();
     const res = mockRes();
     const next = jest.fn();
 
-    authenticate(req, res, next);
+    await authenticate(req, res, next);
 
     expect(res.status).toHaveBeenCalledWith(401);
     expect(next).not.toHaveBeenCalled();
   });
 
-  test('rejects a bad or expired token', () => {
+  test('rejects a bad or expired token', async () => {
     const req = mockReq({ headers: { authorization: 'Bearer not-a-real-token' } });
     const res = mockRes();
     const next = jest.fn();
 
-    authenticate(req, res, next);
+    await authenticate(req, res, next);
 
     expect(res.status).toHaveBeenCalledWith(401);
     expect(next).not.toHaveBeenCalled();
   });
 
-  test('accepts a valid token and attaches req.user', () => {
+  // runs authenticate with a valid Staff token for user 5, while the users table holds "account"
+  async function authenticateWith(account) {
+    userModel.findAccess.mockResolvedValue(account);
     const token = jwt.sign({ userId: 5, role: 'Staff' }, 'test-secret');
     const req = mockReq({ headers: { authorization: `Bearer ${token}` } });
     const res = mockRes();
     const next = jest.fn();
+    await authenticate(req, res, next);
+    return { req, res, next };
+  }
 
-    authenticate(req, res, next);
+  test('accepts a valid token and attaches req.user', async () => {
+    const { req, next } = await authenticateWith({ role: 'Staff', is_active: 1 });
 
+    expect(userModel.findAccess).toHaveBeenCalledWith(5);
     expect(next).toHaveBeenCalled();
-    expect(req.user).toEqual(expect.objectContaining({ userId: 5, role: 'Staff' }));
+    expect(req.user).toEqual({ userId: 5, role: 'Staff' });
+  });
+
+  test('the role comes from the database, not from the token (req 2.5.7)', async () => {
+    const { req } = await authenticateWith({ role: 'Manager', is_active: 1 });
+
+    expect(req.user.role).toBe('Manager');
+  });
+
+  test.each([
+    ['a deactivated user (req 2.3.4)', { role: 'Staff', is_active: 0 }],
+    ['a user that no longer exists', undefined],
+  ])('rejects a valid token of %s', async (name, account) => {
+    const { req, res, next } = await authenticateWith(account);
+
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(next).not.toHaveBeenCalled();
+    expect(req.user).toBeUndefined();
+  });
+
+  test('a database error never lets the request through', async () => {
+    userModel.findAccess.mockRejectedValue(new Error('db down'));
+    const token = jwt.sign({ userId: 5, role: 'Staff' }, 'test-secret');
+    const next = jest.fn();
+
+    await expect(
+      authenticate(mockReq({ headers: { authorization: `Bearer ${token}` } }), mockRes(), next)
+    ).rejects.toThrow('db down');
+    expect(next).not.toHaveBeenCalled();
   });
 });
 

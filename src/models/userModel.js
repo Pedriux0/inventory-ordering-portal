@@ -22,6 +22,12 @@ async function findById(userId) {
   return rows[0];
 }
 
+// used on every logged-in request (middleware/auth.js): the current role and active flag
+async function findAccess(userId) {
+  const [rows] = await pool.execute('SELECT role, is_active FROM users WHERE user_id = ?', [userId]);
+  return rows[0];
+}
+
 // req 2.2.6: the admin's list of accounts, never with the password hash (req 2.2.2)
 async function findAll() {
   const [rows] = await pool.execute(
@@ -100,6 +106,7 @@ module.exports = {
   findByEmail,
   setResetToken,
   findById,
+  findAccess,
   findAuthById,
   emailExists,
   createUser,

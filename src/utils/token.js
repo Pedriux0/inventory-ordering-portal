@@ -5,7 +5,8 @@ const RESET_TOKEN_VALID_HOURS = 1;
 
 // creates the JWT that the user sends back on every request (API-01)
 // we only put the id and the role inside, never the password or anything sensitive
-// the token is signed with our secret, so nobody can change the role without us noticing
+// the token is signed with our secret, so nobody can change the user id without us noticing
+// (the api takes the role from the database, not from here, see middleware/auth.js)
 function signToken(user) {
   // fail early with a clear message if the secret was not set in .env
   if (!process.env.JWT_SECRET) {

@@ -1,6 +1,6 @@
 const request = require('supertest');
-const jwt = require('jsonwebtoken');
 const createApp = require('../../src/app');
+const tokenFor = require('../helpers/tokenFor');
 const userModel = require('../../src/models/userModel');
 const auditLogModel = require('../../src/models/auditLogModel');
 const { hashPassword } = require('../../src/utils/password');
@@ -11,11 +11,6 @@ jest.mock('../../src/models/auditLogModel');
 const app = createApp();
 const CURRENT_PASSWORD = 'CurrentPassword1234!';
 const NEW_PASSWORD = 'BrandNewPassword5678!';
-
-// makes a token the same way authController.login would, so tests dont need a real login
-function tokenFor(userId, role) {
-  return jwt.sign({ userId, role }, process.env.JWT_SECRET);
-}
 
 // a fake row as it would come back from the users table
 function fakeUserRow(overrides = {}) {

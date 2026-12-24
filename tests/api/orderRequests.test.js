@@ -1,20 +1,17 @@
 const request = require('supertest');
-const jwt = require('jsonwebtoken');
 const createApp = require('../../src/app');
+const tokenFor = require('../helpers/tokenFor');
 const orderRequestModel = require('../../src/models/orderRequestModel');
 const productModel = require('../../src/models/productModel');
 const auditLogModel = require('../../src/models/auditLogModel');
 const { StockError } = require('../../src/utils/stock');
 
+jest.mock('../../src/models/userModel');
 jest.mock('../../src/models/orderRequestModel');
 jest.mock('../../src/models/productModel');
 jest.mock('../../src/models/auditLogModel');
 
 const app = createApp();
-
-function tokenFor(userId, role) {
-  return jwt.sign({ userId, role }, process.env.JWT_SECRET);
-}
 
 // a fake request as the model returns it (with its lines)
 function fakeRequestRow(overrides = {}) {

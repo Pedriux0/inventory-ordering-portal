@@ -1,10 +1,10 @@
 const request = require('supertest');
-const jwt = require('jsonwebtoken');
 const createApp = require('../../src/app');
+const tokenFor = require('../helpers/tokenFor');
 const auditLogModel = require('../../src/models/auditLogModel');
 
 jest.mock('../../src/models/auditLogModel');
-jest.mock('../../src/models/userModel'); // login isnt used here, but app.js loads the routes
+jest.mock('../../src/models/userModel');
 
 const app = createApp();
 
@@ -20,7 +20,7 @@ beforeEach(() => {
 // API-07 (req 2.1.4)
 describe('POST /api/auth/logout', () => {
   test('API-07 ends the session for a valid token', async () => {
-    const token = jwt.sign({ userId: 4, role: 'Staff' }, 'test-secret');
+    const token = tokenFor(4, 'Staff');
 
     const res = await request(app).post('/api/auth/logout').set('Authorization', `Bearer ${token}`);
 

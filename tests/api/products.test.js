@@ -1,16 +1,13 @@
 const request = require('supertest');
-const jwt = require('jsonwebtoken');
 const createApp = require('../../src/app');
+const tokenFor = require('../helpers/tokenFor');
 const productModel = require('../../src/models/productModel');
 
+jest.mock('../../src/models/userModel');
 jest.mock('../../src/models/productModel');
 jest.mock('../../src/models/auditLogModel');
 
 const app = createApp();
-
-function tokenFor(userId, role) {
-  return jwt.sign({ userId, role }, process.env.JWT_SECRET);
-}
 
 // a fake row as it would come back from the products table (DECIMAL comes back as text)
 function fakeProductRow(overrides = {}) {

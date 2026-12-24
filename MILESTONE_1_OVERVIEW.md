@@ -52,8 +52,10 @@ the logic without needing a real database for most cases.
   accounts.
 
 ### `src/middleware/auth.js` — who are you, and are you allowed?
-- `authenticate` reads `Authorization: Bearer <token>`, verifies the JWT, and
-  attaches `req.user = { userId, role }`. Rejects with 401 if missing/invalid/expired.
+- `authenticate` reads `Authorization: Bearer <token>`, verifies the JWT, reads
+  the user's current role and active flag from the database, and attaches
+  `req.user = { userId, role }`. Rejects with 401 if the token is
+  missing/invalid/expired or the account is deactivated or gone.
 - `requireRole('Admin')` (req 2.2.3) checks `req.user.role` against an allow-list.
   On a mismatch it **logs the denial** to `audit_logs` (req 3.2.3) before
   returning 403. This is what makes Staff unable to reach admin-only routes

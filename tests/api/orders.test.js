@@ -1,18 +1,15 @@
 const request = require('supertest');
-const jwt = require('jsonwebtoken');
 const createApp = require('../../src/app');
+const tokenFor = require('../helpers/tokenFor');
 const orderModel = require('../../src/models/orderModel');
 const { StockError } = require('../../src/utils/stock');
 const auditLogModel = require('../../src/models/auditLogModel');
 
+jest.mock('../../src/models/userModel');
 jest.mock('../../src/models/orderModel');
 jest.mock('../../src/models/auditLogModel');
 
 const app = createApp();
-
-function tokenFor(userId, role) {
-  return jwt.sign({ userId, role }, process.env.JWT_SECRET);
-}
 
 beforeAll(() => {
   process.env.JWT_SECRET = 'test-secret';

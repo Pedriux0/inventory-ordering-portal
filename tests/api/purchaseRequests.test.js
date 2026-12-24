@@ -1,21 +1,18 @@
 const request = require('supertest');
-const jwt = require('jsonwebtoken');
 const createApp = require('../../src/app');
+const tokenFor = require('../helpers/tokenFor');
 const purchaseRequestModel = require('../../src/models/purchaseRequestModel');
 const productModel = require('../../src/models/productModel');
 const supplierModel = require('../../src/models/supplierModel');
 const auditLogModel = require('../../src/models/auditLogModel');
 
+jest.mock('../../src/models/userModel');
 jest.mock('../../src/models/purchaseRequestModel');
 jest.mock('../../src/models/productModel');
 jest.mock('../../src/models/supplierModel');
 jest.mock('../../src/models/auditLogModel');
 
 const app = createApp();
-
-function tokenFor(userId, role) {
-  return jwt.sign({ userId, role }, process.env.JWT_SECRET);
-}
 
 // a fake row as the model's join query returns it
 function fakeRequestRow(overrides = {}) {

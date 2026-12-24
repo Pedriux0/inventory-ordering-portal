@@ -1,16 +1,16 @@
 // week 8 security tests that do not need a database (proposal section 4.4)
 const request = require('supertest');
-const jwt = require('jsonwebtoken');
 const createApp = require('../../src/app');
+const tokenFor = require('../helpers/tokenFor');
 const productModel = require('../../src/models/productModel');
 const auditLogModel = require('../../src/models/auditLogModel');
 const { stripTags, sanitizeBody } = require('../../src/middleware/sanitize');
 
+jest.mock('../../src/models/userModel');
 jest.mock('../../src/models/productModel');
 jest.mock('../../src/models/auditLogModel');
 
 const app = createApp();
-const tokenFor = (userId, role) => jwt.sign({ userId, role }, process.env.JWT_SECRET);
 
 // every endpoint that only Managers and/or Admins may use
 const MANAGER_OR_ADMIN = [

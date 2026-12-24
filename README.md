@@ -170,8 +170,8 @@ flowchart LR
 
 1. **Login.** `POST /api/auth/login` checks the bcrypt hash and returns a JWT signed with `JWT_SECRET`. The token holds only `userId` and `role`, and it expires after 8 hours.
 2. **In the browser.** The React app keeps the token in `sessionStorage`, so it's cleared when the tab closes. `client/src/api.js` adds it to every request as `Authorization: Bearer <token>`.
-3. **Every protected request.** `authenticate` verifies the signature and expiry, then sets `req.user`. `requireRole` reads the role from the token, never from the request body.
-4. **Expired token.** Any 401 response sends the user back to the login page.
+3. **Every protected request.** `authenticate` verifies the signature and expiry, then reads the user's current role and active flag from the database and sets `req.user`. `requireRole` uses that role, never one from the token or the request body, so deactivating or demoting someone takes effect on their next request.
+4. **Expired token or deactivated account.** Any 401 response sends the user back to the login page.
 5. **Logout.** The server returns 200 and writes an audit entry. The client then deletes the token.
 
 ## Design decisions
@@ -181,7 +181,7 @@ flowchart LR
 | Decision | Why |
 |---|---|
 | **Layers: route → middleware → controller → model** | Each layer does one job. Models hold all the SQL, so the tests can replace them with fakes and run without a database. |
-| **JWT sessions with no server-side session store** | A request can be verified using only the secret. The token contains `userId` and `role` and nothing sensitive. |
+| **JWT sessions with no server-side session store** | The token proves who is asking, using only the secret. It contains `userId` and `role` and nothing sensitive. The role and active flag are read from `users` on each request, so an old token can't keep access that was taken away. |
 | **Logout doesn't revoke the token on the server** | Revoking a JWT needs a blacklist table, and the ERD doesn't have one. Logout logs the event (req 2.1.4). The 8h expiry limits how long a leaked token stays usable. |
 | **Two middlewares: `authenticate` and `requireRole`** | Two questions: "who are you?" (401) and "are you allowed to do this?" (403). Both access denials and failed logins are logged (reqs 3.2.2, 3.2.3). |
 | **bcrypt, 16+ character passwords** | bcrypt is slow on purpose and salts each hash (reqs 2.1.2, 2.1.3). |
