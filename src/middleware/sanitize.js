@@ -8,11 +8,55 @@
 // - a lone "<" that is not a tag is kept, so "size < 10" still works
 // - passwords are never changed (they are hashed, never shown, and may contain any character)
 
-const BLOCK_TAGS = /<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
-const ANY_TAG = /<\/?[a-z!][^>]*>/gi;
+//
+// The tags are found with one pass over the text instead of one big regex. The regexes used before
+// (<tag[^>]*> and <script>[\s\S]*?</script>) read to the end of the text again for every "<" that is
+// never closed, so one 98 KB body of "<a<a<a..." kept the whole server busy for over a second.
+// Here a search that finds nothing is never repeated, so the time only grows with the text length.
+
+// removes every <script>...</script> and <style>...</style> block
+function removeBlocks(text) {
+  const open = /<(script|style)\b/gi;
+  const close = { script: /<\/script\s*>/gi, style: /<\/style\s*>/gi };
+  const neverClosed = {}; // no closing tag further on: the same is true for every later opening tag
+  let result = '';
+  let keptUpTo = 0;
+  let match;
+  while ((match = open.exec(text))) {
+    const name = match[1].toLowerCase();
+    if (neverClosed[name]) continue;
+    const openEnd = text.indexOf('>', open.lastIndex);
+    if (openEnd === -1) break;
+    close[name].lastIndex = openEnd + 1;
+    if (!close[name].exec(text)) {
+      neverClosed[name] = true;
+      continue;
+    }
+    result += text.slice(keptUpTo, match.index);
+    keptUpTo = close[name].lastIndex;
+    open.lastIndex = keptUpTo;
+  }
+  return result + text.slice(keptUpTo);
+}
+
+// removes every other tag, from its "<" to the next ">", and keeps the text around it
+function removeTags(text) {
+  const tagStart = /<\/?[a-z!]/gi;
+  let result = '';
+  let keptUpTo = 0;
+  let match;
+  while ((match = tagStart.exec(text))) {
+    const end = text.indexOf('>', tagStart.lastIndex);
+    if (end === -1) break; // no ">" left, so nothing after this can be a tag
+    result += text.slice(keptUpTo, match.index);
+    keptUpTo = end + 1;
+    tagStart.lastIndex = keptUpTo;
+  }
+  return result + text.slice(keptUpTo);
+}
 
 function stripTags(text) {
-  return text.replace(BLOCK_TAGS, '').replace(ANY_TAG, '');
+  return removeTags(removeBlocks(text));
 }
 
 function sanitizeValue(value, key) {

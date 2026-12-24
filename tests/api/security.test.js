@@ -131,6 +131,22 @@ describe('SEC-02 XSS input sanitization (req 3.1.2)', () => {
     expect(stripTags('Cable 3m < 5m > 1m')).toBe('Cable 3m < 5m > 1m');
   });
 
+  // the old regexes needed over a second for these, and Node can do nothing else meanwhile.
+  // now it takes a few milliseconds: the limit is far above that so a slow machine still passes
+  test.each([
+    ['tags that never close', '<a'],
+    ['comments that never close', '<!'],
+    ['script tags without a ">"', '<script'],
+    ['script blocks without an end', '<script>'],
+    ['half closing tags', '<script></script '],
+  ])('cleaning 100 KB of %s takes linear time', (name, piece) => {
+    const text = piece.repeat(Math.floor((100 * 1024) / piece.length));
+    const started = process.hrtime.bigint();
+    stripTags(text);
+    const ms = Number(process.hrtime.bigint() - started) / 1e6;
+    expect(ms).toBeLessThan(250);
+  });
+
   test('the sanitizer runs on real requests before validation (a name that is only a tag is empty)', async () => {
     const res = await request(app)
       .post('/api/products')
