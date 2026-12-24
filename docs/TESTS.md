@@ -78,6 +78,7 @@ Every test ID in the proposal is automated and passes on every push.
 | SEC-03 | Every password in the database is a bcrypt hash, never sent back | `tests/integration/security.db.int.js` | ✅ |
 | SEC-04 | Staff get 403 on every Manager / Admin endpoint; a changed token is refused | `tests/api/security.test.js` | ✅ |
 | SEC-05 | Errors never show internal details (no stack traces, no SQL) | `tests/api/security.test.js` | ✅ |
+| *(added)* | Request limits: 10 failed logins per 15 minutes and 300 API calls per minute for each ip, and a fake `X-Forwarded-For` doesn't get around them | `tests/api/rateLimit.test.js` | ✅ |
 | SEC-06 | Failed logins are logged with the time (and the user id when known) | `tests/integration/security.db.int.js` | ✅ |
 | SEC-07 | Access-denied attempts are logged with user id, role and action | `tests/integration/security.db.int.js` | ✅ |
 
@@ -120,6 +121,6 @@ npm run test:security                  # 5. OWASP ZAP scan (needs Docker)
 npm run test:perf                      # 6. Artillery load + concurrency
 ```
 
-Tests 3 to 6 need the app running first (`npm run dev` and `cd client && npm run dev`) with the demo data (`npm run seed`). `npx cypress run` runs every browser test without a window.
+Tests 3 to 6 need the app running first (`npm run dev` and `cd client && npm run dev`) with the demo data (`npm run seed`). They send many requests from one computer, so start the API with the request limits raised: `RATE_LIMIT_API_MAX=1000000 RATE_LIMIT_LOGIN_MAX=1000000 npm run dev` (or put both in your local `.env`). `npx cypress run` runs every browser test without a window.
 
 The security and performance tests attack and load the server on purpose: run them only against a local or test copy, **never against the live site**.

@@ -95,3 +95,5 @@ cd /var/www/inventory-portal && git pull
 npm ci --omit=dev && (cd client && npm ci && npm run build)
 pm2 restart inventory-portal-api
 ```
+
+`deploy/nginx.conf` is only a template: `git pull` doesn't change the running NGINX. When it changes, copy the new parts by hand into `/etc/nginx/sites-available/inventory-portal` (certbot added the HTTPS lines there, so don't overwrite the file), then run `nginx -t && systemctl reload nginx`. The request limits (`limit_req`) were added this way.

@@ -11,6 +11,7 @@ const purchaseRequestRoutes = require('./routes/purchaseRequests');
 const orderRequestRoutes = require('./routes/orderRequests');
 const errorHandler = require('./middleware/errorHandler');
 const { sanitizeBody } = require('./middleware/sanitize');
+const { createApiLimiter, createLoginLimiter, createResetLimiter } = require('./middleware/rateLimit');
 
 // its a function so we can import this in tests whithout opening a real port
 function createApp() {
@@ -18,6 +19,8 @@ function createApp() {
 
   // in production nginx sits in front of express, this makes req.ip the real
   // client ip (from X-Forwarded-For) instead of nginx's 127.0.0.1, so audit logs are useful
+  // and the rate limits count each client. The number must be exactly the proxies in front (one):
+  // with "true" anyone could send a fake X-Forwarded-For and get a new ip for every request
   if (process.env.NODE_ENV === 'production') {
     app.set('trust proxy', 1);
   }
@@ -26,6 +29,12 @@ function createApp() {
   // content types, blocks the api from being framed, and removes "X-Powered-By: Express"
   // so the server does not advertise what it runs on (req 3.2.4: no internal details)
   app.use(helmet());
+
+  // request limits per client ip. They come before the body is read, so a refused request costs
+  // almost nothing
+  app.use('/api', createApiLimiter());
+  app.use('/api/auth/login', createLoginLimiter());
+  app.use('/api/auth/resetpassword', createResetLimiter());
 
   // middlewares
   // a small body limit: the api only receives small forms, a huge body is refused (413)
