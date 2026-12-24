@@ -1,0 +1,2 @@
+# made-up password used only inside the rate limit test
+6c76179a1d9f56f16c7dab1ccf44878b9b4b360d:tests/api/rateLimit.test.js:generic-api-key:12
