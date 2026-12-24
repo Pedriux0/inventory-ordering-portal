@@ -13,7 +13,7 @@ The rubric asks for three things to be **open and ready**: the coding environmen
 | Window | What to have open |
 |---|---|
 | VS Code | This repository, branch `milestone-3`, with this file open |
-| Terminal 1 | The API: `source meeting-env.sh && npm run dev` |
+| Terminal 1 | The API: `source meeting-env.sh && RATE_LIMIT_API_MAX=1000000 RATE_LIMIT_LOGIN_MAX=1000000 npm run dev` (the limits are raised because the ZAP and Artillery tests send thousands of requests) |
 | Terminal 2 | The website: `cd client && npm run dev`, which serves http://localhost:5173 |
 | Terminal 3 | For running tests: `source meeting-env.sh`, then the commands in section 5 |
 | Browser tab 1 | The requirements: the proposal document (`assets/Milestone_4_Juan_Naranjo-1 (2).docx`), sections 2.6, 3.1–3.4 and the test tables in section 4 |
@@ -369,7 +369,7 @@ Show it: open a run → click a job → expand a step to show its log.
 > *"Sets three things for this terminal: which database to use (my local test database in Docker), which browser the accessibility test should open, and it removes one VS Code setting that stops Cypress from starting."*
 
 **`npm test`** (Jest + Supertest)
-> *"npm runs the `test` script from `package.json`, which is Jest. Jest finds every `.test.js` file and runs it. Supertest sends real HTTP requests straight into my Express app, without a network. The database is replaced with a fake (`jest.mock`), so these 151 tests check my rules: status codes, validation, roles, error messages. That's why they take 3 seconds."*
+> *"npm runs the `test` script from `package.json`, which is Jest. Jest finds every `.test.js` file and runs it. Supertest sends real HTTP requests straight into my Express app, without a network. The database is replaced with a fake (`jest.mock`), so these 172 tests check my rules: status codes, validation, roles, error messages. That's why they take 3 seconds."*
 
 **`npm run test:db`**
 > *"Same Jest, but only the `.int.js` files, and with the real database. One at a time (`--runInBand`), because they share the database. Each test creates its own rows and deletes them at the end. This is where I prove the SQL itself is right: real injection attempts, bcrypt hashes in the table, the log rows, 30 deliveries at the same moment."*

@@ -19,14 +19,16 @@ const common = { standardHeaders: 'draft-7', legacyHeaders: false, handler: tooM
 const createApiLimiter = () =>
   rateLimit({ ...common, windowMs: 60 * 1000, limit: limitFrom('RATE_LIMIT_API_MAX', 300) });
 
-// login: 10 failed attempts in 15 minutes. Successful logins do not count, so people who share
-// one ip (an office, a classroom) do not lock each other out
+// login: 10 wrong passwords in 15 minutes for one ip. Only a 401 counts. Correct logins and refused
+// requests (429) are taken off again, so a classroom that logs in at the same moment is not locked
+// out. Wrong passwords do add up for everybody who shares the ip
 const createLoginLimiter = () =>
   rateLimit({
     ...common,
     windowMs: 15 * 60 * 1000,
     limit: limitFrom('RATE_LIMIT_LOGIN_MAX', 10),
     skipSuccessfulRequests: true,
+    requestWasSuccessful: (req, res) => res.statusCode !== 401,
   });
 
 // password reset always answers 200 (it must not reveal which emails exist), so every call counts

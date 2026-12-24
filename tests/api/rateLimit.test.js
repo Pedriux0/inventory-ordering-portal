@@ -72,6 +72,21 @@ test('successful logins do not use up the attempts', async () => {
   }
 }, 20000);
 
+test('many correct logins at the same moment do not lock the ip', async () => {
+  userModel.findByEmail.mockResolvedValue(user);
+  const app = createApp();
+  const login = () => request(app).post('/api/auth/login').send({ email: user.email, password: PASSWORD });
+  await Promise.all(Array.from({ length: 30 }, login));
+
+  expect((await login()).status).toBe(200);
+}, 20000);
+
+test('refused logins do not free up new attempts', async () => {
+  const app = createApp();
+  for (let i = 0; i < 10; i += 1) await failLogin(app);
+  for (let i = 0; i < 5; i += 1) expect((await failLogin(app)).status).toBe(429);
+});
+
 test('password reset requests are limited too', async () => {
   const app = createApp();
   const reset = () => request(app).post('/api/auth/resetpassword').send({ email: 'nobody@company.com' });
