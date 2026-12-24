@@ -8,8 +8,8 @@ Each run has six jobs, and each one shows its own green ✓ or red ✗:
 
 | Job | Tool (from the proposal) | What it checks | Tests |
 |---|---|---|---|
-| 1. Backend tests | Jest + Supertest | Business rules and every API endpoint: status codes, validation, role checks, search/sort/paging, security headers, XSS clean-up. The database is replaced with fakes, so the tests are fast and repeatable. | 151 |
-| 2. Database tests | Jest + a real MariaDB | The real SQL: stock changes, rollback, people ordering at the same moment, approvals, search and paging, SQL injection attempts, hashed passwords, the audit log | 34 |
+| 1. Backend tests | Jest + Supertest | Business rules and every API endpoint: status codes, validation, role checks, search/sort/paging, security headers, XSS clean-up. The database is replaced with fakes, so the tests are fast and repeatable. | 170 |
+| 2. Database tests | Jest + a real MariaDB | The real SQL: stock changes, rollback, people ordering at the same moment, approvals, search and paging, SQL injection attempts, hashed passwords, the audit log | 35 |
 | 3. Browser tests | Cypress + axe-core | A real browser that logs in and clicks through the app like a user, plus WCAG checks on every page. **A video of every test is saved** (open the run → *Artifacts* → `cypress-videos`). | 36 |
 | 4. Accessibility | Puppeteer + Lighthouse | Real Tab / Enter key presses through the app, and a Lighthouse accessibility score of 90 or more (reports saved as `lighthouse-reports`) | 11 checks |
 | 5. Security scan | OWASP ZAP | Sends SQL injection, XSS and other attacks to every API endpoint (from `docs/openapi.yaml`). Fails on any High risk. Report saved as `zap-report` | 120+ rules |
@@ -105,6 +105,8 @@ A second workflow, [Live site check](https://github.com/Pedriux0/inventory-order
 | 1. Live API checks (`live/live-check.mjs`) | Logins, search by name and #id, sort by name/price/stock, pages of 25, order search by date and number, Staff refused on admin endpoints, forged token refused, SQL text in id/search/login harmless, generic errors, security headers, speed | 34 checks |
 | 2. Live accessibility (`a11y/run-a11y.mjs`) | Real keyboard login and Tab through every page, Lighthouse accessibility ≥ 90 | 11 checks |
 | 3. Live security scan (`security/zap-live-baseline.sh`) | OWASP ZAP **baseline**: passive, looks at every answer, no attack payloads. Fails on any High | 60 rules |
+
+The Staff login is public. The Manager and Admin logins of the live site come from the repository secrets `LIVE_MANAGER_PASSWORD` and `LIVE_ADMIN_PASSWORD` (plus `LIVE_MANAGER_EMAIL` and `LIVE_ADMIN_EMAIL` if they aren't the demo addresses). Without them job 1 skips the 3 checks that need those accounts, job 2 is skipped with a warning, and job 3 runs as usual. To run them by hand, set environment variables with the same names.
 
 Start it with **Re-run all jobs** on any run of that workflow, or `gh workflow run live-check.yml --ref milestone-3`.
 

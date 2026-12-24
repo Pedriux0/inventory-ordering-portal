@@ -26,12 +26,10 @@ The rubric asks for three things to be **open and ready**: the coding environmen
 
 On the meeting morning the API and the website were already started in the background, with fresh demo data plus two orders placed by the Manager, so the order search has something to find. Check with `curl localhost:3000/api/health`. If that answers, **skip Terminals 1 and 2**: starting them again would fail with "port already in use". After a laptop restart, start them as in the table.
 
-Demo logins (fake data):
+Demo logins (fake data). The local Admin and Manager logins are printed by `npm run seed`; those of the live site are private:
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | admin@demo.com | DemoAdminPass2026 |
-| Manager | manager@demo.com | DemoManagerPass2026 |
 | Staff | staff@demo.com | DemoStaffPass2026 |
 
 ---
@@ -87,8 +85,8 @@ Every test case in the proposal is automated. Each push to GitHub runs **six job
 
 | # | Job | Tool (from the proposal) | Count | Rehearsal time |
 |---|---|---|---|---|
-| 1 | Backend tests | Jest + Supertest | 151 | 3 s |
-| 2 | Database tests | Jest + real MariaDB | 34 | 2 s |
+| 1 | Backend tests | Jest + Supertest | 170 | 3 s |
+| 2 | Database tests | Jest + real MariaDB | 35 | 2 s |
 | 3 | Browser tests | Cypress + axe-core | 36 | 1 min |
 | 4 | Accessibility | Puppeteer (real keys) + Lighthouse | 11 checks | 1 min |
 | 5 | Security scan | OWASP ZAP | 120 rules passed, 0 High | 3 min |
@@ -104,8 +102,8 @@ Results from the rehearsal on the meeting morning (all passed):
 
 | Check | Result |
 |---|---|
-| Jest | 151 passed |
-| Database tests | 34 passed |
+| Jest | 170 passed |
+| Database tests | 35 passed |
 | Cypress | 36 / 36 |
 | Lighthouse accessibility | 100 on dashboard, products and orders |
 | PERF-01 | 4,740 requests, 0 errors, 99% answered in under 14 ms, no data lost |
@@ -145,7 +143,7 @@ Before she joins (5 minutes):
 
 **Step 4: The tests running in front of her (4 min).** Terminal 3:
 1. `npm test -- --verbose`
-   > *"151 tests in 3 seconds. Look at the names: SEC-04, API-05, API-12 are the IDs from my proposal."*
+   > *"170 tests in 3 seconds. Look at the names: SEC-04, API-05, API-12 are the IDs from my proposal."*
 2. `npm run test:db -- --verbose`
    > *"These use a real database: real SQL injection attempts, bcrypt hashes checked, the failed-login and access-denied log rows checked."*
 3. `cd client && npx cypress open` → E2E → Chrome → click **search.cy.js**. She watches the browser type and click by itself.
@@ -215,14 +213,15 @@ The rubric's top score needs you to explain the code *without reading it*. Learn
 
 | Line | Code | What it does |
 |---|---|---|
-| 28 | `helmet()` | Security headers |
-| 32 | `express.json({ limit: '100kb' })` | Refuses huge bodies |
-| 34 | `sanitizeBody` | Removes HTML tags |
-| 49 | JSON 404 for unknown `/api` addresses | Unknown API paths get a JSON error, not HTML |
+| 31 | `helmet()` | Security headers |
+| 35–37 | `createApiLimiter()` and the login / reset limiters | Limits requests per IP (429 when over) |
+| 41 | `express.json({ limit: '100kb' })` | Refuses huge bodies |
+| 43 | `sanitizeBody` | Removes HTML tags |
+| 58 | JSON 404 for unknown `/api` addresses | Unknown API paths get a JSON error, not HTML |
 
-**XSS: `src/middleware/sanitize.js:14` `stripTags`**
+**XSS: `src/middleware/sanitize.js:58` `stripTags`**
 
-> *"Removes `<script>…</script>` with what's inside it, and any other tag. Passwords are skipped (line 20) so a password containing `<` still works."*
+> *"Removes `<script>…</script>` with what's inside it, and any other tag. Passwords are skipped (line 64) so a password containing `<` still works."*
 
 **Injection in ids: `src/middleware/validateId.js:7`**
 
@@ -230,9 +229,9 @@ The rubric's top score needs you to explain the code *without reading it*. Learn
 
 This was found by the SEC-01 test.
 
-**Roles: `src/middleware/auth.js:27` `requireRole`**
+**Roles: `src/middleware/auth.js:40` `requireRole`**
 
-> *"Every protected route says which roles may use it, e.g. `routes/users.js:20` `requireRole('Admin')`. A refused attempt is written to `audit_logs` at line 35 (SEC-07)."*
+> *"Every protected route says which roles may use it, e.g. `routes/users.js:20` `requireRole('Admin')`. A refused attempt is written to `audit_logs` at line 48 (SEC-07)."*
 
 **Failed logins: `src/controllers/authController.js:36`**
 
@@ -336,13 +335,13 @@ This was found by the SEC-01 test.
 
 > *"Every test does three things: **prepare** something, **do** one action, **check** the result with `expect`. If every check holds, it passes; if one doesn't, it fails and says which line."*
 
-Example to open, `tests/api/products.test.js:96` (API-05):
+Example to open, `tests/api/products.test.js:93` (API-05):
 
 | Lines | What happens |
 |---|---|
-| 97 | **Prepare:** a fake database that will answer with one product, "Blue Widget" |
-| 99–101 | **Do:** send a real request, `GET /api/products?search=Widget`, with a Staff login token |
-| 103–106 | **Check:** status is 200, the search word reached the database code, the product came back, and the total header says 1 |
+| 94 | **Prepare:** a fake database that will answer with one product, "Blue Widget" |
+| 96–98 | **Do:** send a real request, `GET /api/products?search=Widget`, with a Staff login token |
+| 100–103 | **Check:** status is 200, the search word reached the database code, the product came back, and the total header says 1 |
 
 ### How do the test tools end up green or red?
 

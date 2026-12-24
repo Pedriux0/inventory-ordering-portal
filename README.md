@@ -8,15 +8,15 @@ Inventory and ordering portal with three roles: Staff, Manager and Admin. The fr
 
 ## Try it live
 
-Open **https://inventoryorderingportal.cloud** and sign in with one of these demo accounts. The data is demo data only.
+Open **https://inventoryorderingportal.cloud** and sign in with the demo Staff account. The data is demo data only.
 
 | Role | Email | Password | Try this |
 |---|---|---|---|
 | **Staff** | `staff@demo.com` | `DemoStaffPass2026` | Create a product, record a delivery, send an order **for approval**, request products from a supplier |
-| **Manager** | `manager@demo.com` | `DemoManagerPass2026` | Open **Requests** and approve or decline Staff orders (a reason is required to decline), manage suppliers, place orders directly |
-| **Admin** | `admin@demo.com` | `DemoAdminPass2026` | Everything a Manager can do |
 
-**A good first walkthrough:** log in as **Staff** → **Orders** → add a product → *Send for approval* → sign out → log in as **Manager** → the dashboard shows the waiting request → **Requests** → *Approve* → the order appears in the order history and the stock goes down.
+**A good first walkthrough:** log in as **Staff** → **Orders** → add a product → *Send for approval* → the request shows as waiting until a Manager decides.
+
+The Manager and Admin logins of the live site are not published: they can approve orders, change suppliers and manage accounts. Ask the site owner for one, or run the project locally (below) to try all three roles.
 
 ## Diagrams
 
@@ -149,8 +149,8 @@ The API and the database only listen on `127.0.0.1`, so the internet can reach t
 ```mermaid
 flowchart LR
     Push["git push"] --> GHA["GitHub Actions<br/>.github/workflows/tests.yml"]
-    GHA --> J1["1. Backend tests<br/>Jest + Supertest<br/>151 tests"]
-    GHA --> J2["2. Database tests<br/>real MariaDB<br/>34 tests"]
+    GHA --> J1["1. Backend tests<br/>Jest + Supertest<br/>170 tests"]
+    GHA --> J2["2. Database tests<br/>real MariaDB<br/>35 tests"]
     GHA --> J3["3. Browser tests<br/>Cypress + axe-core<br/>36 tests + video of each"]
     GHA --> J4["4. Accessibility<br/>real keyboard + Lighthouse"]
     GHA --> J5["5. Security scan<br/>OWASP ZAP"]
@@ -232,20 +232,14 @@ npm install
 npm run dev                       # http://localhost:5173, /api is forwarded to :3000
 ```
 
-Demo logins (created by `npm run seed`):
-
-| Role | Email | Password |
-|---|---|---|
-| Admin | admin@demo.com | DemoAdminPass2026 |
-| Manager | manager@demo.com | DemoManagerPass2026 |
-| Staff | staff@demo.com | DemoStaffPass2026 |
+`npm run seed` creates a demo Admin, Manager and Staff account and prints their logins. They are for a local copy only: never use those passwords on a real server.
 
 ## Tests
 
 | Command | What it runs |
 |---|---|
-| `npm test` | 151 unit, API and security tests (Jest + Supertest), with the models mocked so no database is needed |
-| `npm run test:db` | 34 real-database tests: UT-09, stock, rollback, simultaneous orders and approvals, search and paging, SEC-01/02/03/06/07 |
+| `npm test` | 170 unit, API and security tests (Jest + Supertest), with the models mocked so no database is needed |
+| `npm run test:db` | 35 real-database tests: UT-09, stock, rollback, simultaneous orders and approvals, search and paging, SEC-01/02/03/06/07 |
 | `cd client && npm run test:e2e` | 36 Cypress browser tests: FE-01 to FE-17 and A11Y-01 to A11Y-03 (axe-core). The app must be running and seeded |
 | `npm run test:a11y` | A11Y-03 with real key presses and A11Y-04 Lighthouse (accessibility score 100) |
 | `npm run test:security` | OWASP ZAP scan of every API endpoint (SEC-01, SEC-02). Needs Docker; local or test copy only |

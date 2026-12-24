@@ -4,6 +4,15 @@
 // suppliers and products are only added when their table is empty
 // DEMO ONLY: never run this on the real server, the demo passwords are public in this file
 require('dotenv').config();
+
+// stops before connecting to anything. NODE_ENV=production must be in the server's .env for this:
+// PM2 only sets it for the api, not for commands typed in a terminal (see deploy/DEPLOY.md)
+if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PRODUCTION_SEED !== 'yes') {
+  console.error('seed refused: NODE_ENV is production, and the demo passwords are public.');
+  console.error('Only for a throwaway copy: ALLOW_PRODUCTION_SEED=yes npm run seed');
+  process.exit(1);
+}
+
 const pool = require('../src/config/db');
 const { hashPassword } = require('../src/utils/password');
 

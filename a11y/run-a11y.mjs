@@ -6,7 +6,10 @@
 // reports: a11y/reports/lighthouse-*.html
 //
 // usage: node a11y/run-a11y.mjs [website url]   (default http://localhost:5173; the app must be
-//        running with the demo data). Uses Chrome/Chromium/Brave, or the one in CHROME_PATH.
+//        running with the demo data). It logs in as an Admin (it also checks the Users page): on a
+//        local copy the account from npm run seed, on any other site the one in LIVE_ADMIN_EMAIL
+//        and LIVE_ADMIN_PASSWORD. Without that password it stops with a message.
+//        Uses Chrome/Chromium/Brave, or the one in CHROME_PATH.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +17,15 @@ import puppeteer from 'puppeteer-core';
 import lighthouse from 'lighthouse';
 
 const BASE = (process.argv[2] || process.env.BASE_URL || 'http://localhost:5173').replace(/\/$/, '');
+const IS_LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(BASE).hostname);
+const ADMIN = IS_LOCAL
+  ? { email: 'admin@demo.com', password: 'DemoAdminPass2026' } // demo account of db/seed.js
+  : { email: process.env.LIVE_ADMIN_EMAIL || 'admin@demo.com', password: process.env.LIVE_ADMIN_PASSWORD };
+if (!ADMIN.password) {
+  // "::warning::" shows the message on the GitHub Actions page of the run
+  console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : ''}SKIPPED, nothing was checked: LIVE_ADMIN_PASSWORD is not set, so the accessibility checks cannot log in to ${BASE}`);
+  process.exit(0);
+}
 const REPORTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'reports');
 fs.mkdirSync(REPORTS, { recursive: true });
 
@@ -57,10 +69,10 @@ try {
   await page.evaluate(() => sessionStorage.clear());
   await page.reload({ waitUntil: 'networkidle0' });
   const reachedEmail = await tabUntil((f) => f === 'email', 10);
-  await page.keyboard.type('admin@demo.com');
+  await page.keyboard.type(ADMIN.email);
   await page.keyboard.press('Tab');
   const onPassword = (await focused()) === 'password';
-  await page.keyboard.type('DemoAdminPass2026');
+  await page.keyboard.type(ADMIN.password);
   await page.keyboard.press('Enter');
   const loggedIn = await page
     .waitForSelector('[data-cy=user-role]', { timeout: 8000 })

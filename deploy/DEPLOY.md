@@ -39,12 +39,13 @@ cd /var/www/inventory-portal
 npm ci --omit=dev
 cp .env.example .env    # fill in DB_PASSWORD and a NEW JWT_SECRET (never reuse the dev one)
                         # and set HOST=127.0.0.1 so the API is only reachable through NGINX
+                        # and NODE_ENV=production, so the demo seed refuses to run here
 chmod 600 .env
 
 cd client && npm ci && npm run build && cd ..
 ```
 
-**Don't run `npm run seed` on the server.** The demo passwords are public in the repo. Create the first Admin account by hand instead (see step 6).
+**Don't run `npm run seed` on the server.** The demo passwords are public in the repo (and stay in its git history), so an account that uses one of them on the server must get a new password. With `NODE_ENV=production` in `.env` the seed refuses to run. Create the first Admin account by hand instead (see step 6).
 
 ## 4. Start the API with PM2
 

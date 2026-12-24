@@ -6,6 +6,11 @@
 # The tests that create data, attack the API or load the server run on a throwaway copy
 # in tests.yml, never here.
 #
+# Repository secrets (Settings -> Secrets and variables -> Actions), logins of the LIVE site:
+#   LIVE_ADMIN_PASSWORD, LIVE_MANAGER_PASSWORD
+#   LIVE_ADMIN_EMAIL, LIVE_MANAGER_EMAIL       (optional, only if they are not the demo addresses)
+# Without them the checks that need those accounts are skipped, with a message in the log.
+#
 # How to start it: open any run of this workflow -> "Re-run all jobs", or from a terminal:
 #   gh workflow run live-check.yml --ref milestone-3
 name: Live site check
@@ -37,6 +42,11 @@ jobs:
           node-version: 22
       - name: Search, sort, pages, roles, injection, errors and headers on the live site
         run: node live/live-check.mjs "$LIVE_URL"
+        env:
+          LIVE_ADMIN_EMAIL: ${{ secrets.LIVE_ADMIN_EMAIL }}
+          LIVE_ADMIN_PASSWORD: ${{ secrets.LIVE_ADMIN_PASSWORD }}
+          LIVE_MANAGER_EMAIL: ${{ secrets.LIVE_MANAGER_EMAIL }}
+          LIVE_MANAGER_PASSWORD: ${{ secrets.LIVE_MANAGER_PASSWORD }}
 
   accessibility:
     name: 2. Live accessibility (real keyboard + Lighthouse)
@@ -50,6 +60,9 @@ jobs:
       - run: npm ci
       - name: A11Y-03 real Tab / Enter and A11Y-04 Lighthouse on the live pages
         run: CHROME_PATH="$(which google-chrome)" node a11y/run-a11y.mjs "$LIVE_URL"
+        env:
+          LIVE_ADMIN_EMAIL: ${{ secrets.LIVE_ADMIN_EMAIL }}
+          LIVE_ADMIN_PASSWORD: ${{ secrets.LIVE_ADMIN_PASSWORD }}
       - name: Save the Lighthouse reports
         if: always()
         uses: actions/upload-artifact@v4

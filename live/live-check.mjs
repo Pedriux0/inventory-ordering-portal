@@ -6,14 +6,21 @@
 // changing anything (Staff on admin endpoints, broken requests). It never creates, edits or
 // deletes anything, so the live demo data stays exactly as it is. The tests that create data,
 // attack the API or load the server run on GitHub's throwaway copy instead (tests.yml).
+//
+// The Staff login is public (README). The Manager and Admin logins are NOT in the repo, they come
+// from environment variables (on GitHub: repository secrets with the same names):
+//   LIVE_MANAGER_PASSWORD, LIVE_ADMIN_PASSWORD
+//   LIVE_MANAGER_EMAIL, LIVE_ADMIN_EMAIL     (optional, default manager@demo.com / admin@demo.com)
+// Without a password, the checks that need that account are skipped and the rest still runs.
 // Side effect: the refused requests are written to the audit log, as reqs 3.2.2 / 3.2.3 require.
 
 const BASE = (process.argv[2] || process.env.LIVE_URL || 'https://inventoryorderingportal.cloud').replace(/\/$/, '');
 
-// the demo accounts (already public in the README: fake data only)
+// an unset GitHub secret arrives as an empty text, so || is used and not ??
+const env = process.env;
 const ACCOUNTS = {
-  Admin: { email: 'admin@demo.com', password: 'DemoAdminPass2026' },
-  Manager: { email: 'manager@demo.com', password: 'DemoManagerPass2026' },
+  Admin: { email: env.LIVE_ADMIN_EMAIL || 'admin@demo.com', password: env.LIVE_ADMIN_PASSWORD },
+  Manager: { email: env.LIVE_MANAGER_EMAIL || 'manager@demo.com', password: env.LIVE_MANAGER_PASSWORD },
   Staff: { email: 'staff@demo.com', password: 'DemoStaffPass2026' },
 };
 
@@ -23,6 +30,12 @@ let slowest = 0;
 function check(id, description, ok, detail = '') {
   results.push(ok);
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${id.padEnd(8)} ${description}${detail ? `  (${detail})` : ''}`);
+}
+
+let skipped = 0;
+function skip(id, description, reason) {
+  skipped += 1;
+  console.log(`SKIP  ${id.padEnd(8)} ${description}  (${reason})`);
 }
 
 // one request to the live site; returns { status, headers, body } and times it
@@ -69,6 +82,10 @@ check('WEB', 'a page address opened directly also loads (/products)', deepLink.s
 // ---------- logins (FE-01 / API-01, API-02) ----------
 const tokens = {};
 for (const [role, { email, password }] of Object.entries(ACCOUNTS)) {
+  if (!password) {
+    skip('API-01', `${role} account logs in`, `LIVE_${role.toUpperCase()}_PASSWORD is not set`);
+    continue;
+  }
   const res = await call('POST', '/api/auth/login', { body: { email, password } });
   tokens[role] = res.json?.token;
   check('API-01', `${role} demo account logs in`, res.status === 200 && res.json?.user?.role === role, `status ${res.status}`);
@@ -144,8 +161,12 @@ const listUsers = await call('GET', '/api/users', { token: staff });
 check('SEC-04', 'Staff cannot list the user accounts (req 3.1.4)', listUsers.status === 403, `status ${listUsers.status}`);
 const changeRole = await call('PUT', '/api/users/1/role', { token: staff, body: { role: 'Admin' } });
 check('SEC-04', 'Staff cannot change anyone\'s role (req 3.1.4)', changeRole.status === 403, `status ${changeRole.status}`);
-const adminList = await call('GET', '/api/users', { token: tokens.Admin });
-check('SEC-04', 'the Admin can list the user accounts', adminList.status === 200, `${adminList.json?.length} accounts`);
+if (ACCOUNTS.Admin.password) {
+  const adminList = await call('GET', '/api/users', { token: tokens.Admin });
+  check('SEC-04', 'the Admin can list the user accounts', adminList.status === 200, `${adminList.json?.length} accounts`);
+} else {
+  skip('SEC-04', 'the Admin can list the user accounts', 'LIVE_ADMIN_PASSWORD is not set');
+}
 
 const noToken = await call('GET', '/api/products');
 check('SEC-04', 'no login, no data', noToken.status === 401, `status ${noToken.status}`);
@@ -187,5 +208,5 @@ check('SEC-03', 'the profile never sends the password or its hash', profile.stat
 check('PERF', 'every answer above came back in under 2 seconds', slowest < 2000, `slowest ${slowest} ms`);
 
 const failed = results.filter((ok) => !ok).length;
-console.log(`\n${failed ? 'FAIL' : 'PASS'}: ${results.length - failed} of ${results.length} live checks passed`);
+console.log(`\n${failed ? 'FAIL' : 'PASS'}: ${results.length - failed} of ${results.length} live checks passed${skipped ? `, ${skipped} skipped` : ''}`);
 process.exit(failed ? 1 : 0);
