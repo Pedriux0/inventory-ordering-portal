@@ -41,7 +41,7 @@ html:has(.home-moving) { scroll-behavior: smooth; }
 
 /* ---- hero ---- */
 .hero { background: #000; color: #fff; min-height: calc(100svh - 4.75rem); display: flex; flex-direction: column; }
-.home-top { background: #000; color: #fff; position: sticky; top: 0; z-index: 5; transition: transform 0.3s ease-out; }
+.home-top { container: topbar / inline-size; background: #000; color: #fff; position: sticky; top: 0; z-index: 5; transition: transform 0.3s ease-out; }
 .home-top-away:not(:has(:focus-visible)) { transform: translateY(-101%); }
 .home-nav { min-height: 4.75rem; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 0.5rem clamp(1rem, 3vw, 2.5rem); }
 .home-brand, .home-nav .pill { white-space: nowrap; }
@@ -96,7 +96,7 @@ html:has(.home-moving) { scroll-behavior: smooth; }
 .tile-blue { background: var(--blue); color: #fff; }
 .tile-blue > p { color: #fff; }
 
-.slip { background: #fff; padding: 1.5rem; text-align: left; border-radius: 6px; transform: translateY(calc((1 - var(--p, 1)) * 5rem)) rotate(calc(-2deg - (1 - var(--p, 1)) * 9deg)); }
+.slip { background: #fff; padding: 1.5rem; text-align: left; border-radius: 6px; transform: translateY(calc((1 - var(--p, 1)) * 5rem)) rotate(calc(-2deg - (1 - var(--p, 1)) * var(--tilt, 9deg))); }
 .slip-spot { width: min(100%, 370px); margin: auto; margin-top: 3rem; }
 .slip-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px dashed #cbd5e1; font-variant-numeric: tabular-nums; }
 .slip-foot { min-height: 5.4rem; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.4rem; }
@@ -199,6 +199,7 @@ html:has(.home-moving) { scroll-behavior: smooth; }
   .role-open { min-height: 340px; }
 }
 @media (max-width: 620px) {
+  .slip { --tilt: 2deg; }
   .home-nav { gap: 0.75rem; }
   .home-brand { font-size: 1rem; gap: 0.45rem; margin-right: auto; }
   .home-nav .pill { padding-inline: 1rem; }
@@ -211,8 +212,8 @@ html:has(.home-moving) { scroll-behavior: smooth; }
   .screen-side { display: none; }
   .screen-row { grid-template-columns: 1fr 2.5rem auto; }
 }
-/* smallest phones: only the logo in the top bar, so Sign in always fits. The name stays for screen readers */
-@media (max-width: 374px) {
+/* narrow top bar (its real width, without the scrollbar): only the logo, so Sign in always fits. The name stays for screen readers */
+@container topbar (max-width: 374px) {
   .home-top .home-brand { font-size: 0; gap: 0; }
 }
 /* motion is off: by the device setting, or by the switch in the top bar */
