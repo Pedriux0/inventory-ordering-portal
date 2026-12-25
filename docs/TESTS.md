@@ -10,7 +10,7 @@ Each run has six jobs, and each one shows its own green ✓ or red ✗:
 |---|---|---|---|
 | 1. Backend tests | Jest + Supertest | Business rules and every API endpoint: status codes, validation, role checks, search/sort/paging, security headers, XSS clean-up. The database is replaced with fakes, so the tests are fast and repeatable. | 170 |
 | 2. Database tests | Jest + a real MariaDB | The real SQL: stock changes, rollback, people ordering at the same moment, approvals, search and paging, SQL injection attempts, hashed passwords, the audit log | 35 |
-| 3. Browser tests | Cypress + axe-core | A real browser that logs in and clicks through the app like a user, plus WCAG checks on every page. **A video of every test is saved** (open the run → *Artifacts* → `cypress-videos`). | 36 |
+| 3. Browser tests | Cypress + axe-core | A real browser that logs in and clicks through the app like a user, plus WCAG checks on every page. **A video of every test is saved** (open the run → *Artifacts* → `cypress-videos`). | 51 |
 | 4. Accessibility | Puppeteer + Lighthouse | Real Tab / Enter key presses through the app, and a Lighthouse accessibility score of 90 or more (reports saved as `lighthouse-reports`) | 11 checks |
 | 5. Security scan | OWASP ZAP | Sends SQL injection, XSS and other attacks to every API endpoint (from `docs/openapi.yaml`). Fails on any High risk. Report saved as `zap-report` | 120+ rules |
 | 6. Performance | Artillery | 20 users for 60 seconds, and 10 orders placed at the same moment. Checks response times, errors and that no stock is lost (reports saved as `performance-reports`) | 5 checks |
@@ -69,6 +69,11 @@ Every test ID in the proposal is automated and passes on every push.
 | FE-14 | Change password, then log in with the new one | `client/cypress/e2e/profile.cy.js` | ✅ |
 | FE-15 | The Admin deactivates and reactivates an account | `client/cypress/e2e/users.cy.js` | ✅ |
 | FE-16, FE-17 | Send a purchase request / a Manager approves it *(added)* | `client/cypress/e2e/requests.cy.js` | ✅ |
+| FE-18 | Public home page: shown at `/` when signed out, Sign in links, unknown addresses, no API calls *(added)* | `client/cypress/e2e/home.cy.js` | ✅ |
+| FE-19 | Home page stockroom example: in stock → low → out of stock, then a delivery *(added)* | `client/cypress/e2e/home.cy.js` | ✅ |
+| FE-20 | Home page approve / decline example (only an approval takes stock), feature list, roles and motion switch *(added)* | `client/cypress/e2e/home.cy.js` | ✅ |
+| FE-21 | Home page fits at 1280, 375 and 320 px wide, no sideways scroll *(added)* | `client/cypress/e2e/home.cy.js` | ✅ |
+| *(added)* | An expired login on the dashboard goes to the login page, not to the home page | `client/cypress/e2e/home.cy.js` | ✅ |
 
 ### Security tests (SEC, reqs 3.1.1 – 3.2.4)
 | ID | What it checks | Where | Status |
@@ -85,7 +90,7 @@ Every test ID in the proposal is automated and passes on every push.
 ### Accessibility tests (A11Y, reqs 3.3.1 – 3.3.2)
 | ID | What it checks | Where | Status |
 |---|---|---|---|
-| A11Y-01 | axe-core finds no WCAG 2.1 A/AA problem (contrast and more) on any page, form, message or the 403 page | `client/cypress/e2e/a11y.cy.js` | ✅ |
+| A11Y-01 | axe-core finds no WCAG 2.1 A/AA problem (contrast and more) on any page, form, message, the 403 page or the public home page | `client/cypress/e2e/a11y.cy.js`, `client/cypress/e2e/home.cy.js` | ✅ |
 | A11Y-02 | Text at 200%, and the page zoomed to 200%: everything still fits and works | `client/cypress/e2e/a11y.cy.js` | ✅ |
 | A11Y-03 | Keyboard only: log in, Tab reaches every control, visible focus, Enter opens and sends forms | `a11y/run-a11y.mjs` (real keys) + `client/cypress/e2e/a11y.cy.js` | ✅ |
 | A11Y-04 | Lighthouse accessibility score ≥ 90 on dashboard, products and orders (currently 100) | `a11y/run-a11y.mjs` | ✅ |
@@ -123,6 +128,6 @@ npm run test:security                  # 5. OWASP ZAP scan (needs Docker)
 npm run test:perf                      # 6. Artillery load + concurrency
 ```
 
-Tests 3 to 6 need the app running first (`npm run dev` and `cd client && npm run dev`) with the demo data (`npm run seed`). They send many requests from one computer, so start the API with the request limits raised: `RATE_LIMIT_API_MAX=1000000 RATE_LIMIT_LOGIN_MAX=1000000 npm run dev` (or put both in your local `.env`). `npx cypress run` runs every browser test without a window.
+Tests 3 to 6 need the app running first (`npm run dev` and `cd client && npm run dev`) with the demo data (`npm run seed`). They send many requests from one computer, so start the API with the request limits raised: `RATE_LIMIT_API_MAX=1000000 RATE_LIMIT_LOGIN_MAX=1000000 npm run dev` (or put both in your local `.env`). `npx cypress run` runs every browser test without a window. The home page tests need only the website, not the API or the database: `npx cypress run --spec cypress/e2e/home.cy.js`.
 
 The security and performance tests attack and load the server on purpose: run them only against a local or test copy, **never against the live site**.

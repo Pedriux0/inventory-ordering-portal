@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth'
 import Layout from './components/Layout'
+import Home from './pages/Home'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Products from './pages/Products'
@@ -29,6 +30,8 @@ export default function App() {
 
   return (
     <Routes>
+      {/* "/" is the public home page until you sign in, then it is the dashboard */}
+      {!user && <Route path="/" element={<Home />} />}
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
       <Route
         element={
@@ -37,7 +40,7 @@ export default function App() {
           </RequireLogin>
         }
       >
-        <Route path="/" element={<Dashboard />} />
+        {user && <Route path="/" element={<Dashboard />} />}
         <Route path="/products" element={<Products />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/inventory" element={<Inventory />} />
