@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { api, getToken, setToken, setUnauthorizedHandler } from './api'
 
 // keeps "who is logged in" in one place so every page can read it with useAuth()
@@ -14,6 +15,7 @@ function loadSavedUser() {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(loadSavedUser);
+  const navigate = useNavigate();
 
   function clearSession() {
     setToken(null);
@@ -22,9 +24,13 @@ export function AuthProvider({ children }) {
   }
 
   // if any api call comes back 401 (token expired), send the user back to the login page
+  // (the redirect is needed on the dashboard: signed out, "/" would show the public home page)
   useEffect(() => {
-    setUnauthorizedHandler(clearSession);
-  }, []);
+    setUnauthorizedHandler(() => {
+      clearSession();
+      navigate('/login', { replace: true });
+    });
+  }, [navigate]);
 
   // POST /api/auth/login (req 2.1.1), the api answers { token, user }
   async function login(email, password) {
