@@ -13,6 +13,8 @@
 .home main a:focus-visible, .home main button:focus-visible { outline-color: var(--blue); }
 .home .hero button:focus-visible, .home .closing a:focus-visible { outline-color: var(--sky); }
 .home .roles button:focus-visible { outline-color: #fff; outline-offset: -8px; }
+/* the app keeps the page at 320px or more; this page also fits next to a scrollbar on a 320px screen */
+body:has(.home) { min-width: 0; }
 html:has(.home-moving) { scroll-behavior: smooth; }
 
 .home .pill {
@@ -186,7 +188,7 @@ html:has(.home-moving) { scroll-behavior: smooth; }
 }
 @media (max-width: 860px) {
   .home-links { display: none; }
-  .tiles, .tasks-pin { grid-template-columns: 1fr; }
+  .tiles, .tasks-pin { grid-template-columns: minmax(0, 1fr); }
   .tile { min-height: 0; }
   .tasks-stage { display: none; }
   .fold-body { transition: none; }
@@ -208,6 +210,10 @@ html:has(.home-moving) { scroll-behavior: smooth; }
   .shelf-actions button { flex: 1; padding-block: 0.5rem; }
   .screen-side { display: none; }
   .screen-row { grid-template-columns: 1fr 2.5rem auto; }
+}
+/* smallest phones: only the logo in the top bar, so Sign in always fits. The name stays for screen readers */
+@media (max-width: 374px) {
+  .home-top .home-brand { font-size: 0; gap: 0; }
 }
 /* motion is off: by the device setting, or by the switch in the top bar */
 .home:not(.home-moving), .home:not(.home-moving) *, .home:not(.home-moving) *::after { animation: none !important; transition: none !important; }

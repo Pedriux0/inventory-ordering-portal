@@ -151,7 +151,7 @@ flowchart LR
     Push["git push"] --> GHA["GitHub Actions<br/>.github/workflows/tests.yml"]
     GHA --> J1["1. Backend tests<br/>Jest + Supertest<br/>170 tests"]
     GHA --> J2["2. Database tests<br/>real MariaDB<br/>35 tests"]
-    GHA --> J3["3. Browser tests<br/>Cypress + axe-core<br/>51 tests + video of each"]
+    GHA --> J3["3. Browser tests<br/>Cypress + axe-core<br/>53 tests + video of each"]
     GHA --> J4["4. Accessibility<br/>real keyboard + Lighthouse"]
     GHA --> J5["5. Security scan<br/>OWASP ZAP"]
     GHA --> J6["6. Performance<br/>Artillery"]
@@ -240,7 +240,7 @@ npm run dev                       # http://localhost:5173, /api is forwarded to 
 |---|---|
 | `npm test` | 170 unit, API and security tests (Jest + Supertest), with the models mocked so no database is needed |
 | `npm run test:db` | 35 real-database tests: UT-09, stock, rollback, simultaneous orders and approvals, search and paging, SEC-01/02/03/06/07 |
-| `cd client && npm run test:e2e` | 51 Cypress browser tests: FE-01 to FE-21 and A11Y-01 to A11Y-03 (axe-core). The app must be running and seeded |
+| `cd client && npm run test:e2e` | 53 Cypress browser tests: FE-01 to FE-21 and A11Y-01 to A11Y-03 (axe-core). The app must be running and seeded |
 | `npm run test:a11y` | A11Y-03 with real key presses and A11Y-04 Lighthouse (accessibility score 100) |
 | `npm run test:security` | OWASP ZAP scan of every API endpoint (SEC-01, SEC-02). Needs Docker; local or test copy only |
 | `npm run test:perf` | Artillery PERF-01 (20 users, 60 s) and PERF-02 (10 orders at once). Local or test copy only |

@@ -97,12 +97,13 @@ describe('public home page', () => {
   });
 
   // clicks a button that opens a section and checks the text it controls is the one shown
+  // (no scrolling after the click: with motion on, the scroll position decides which feature is open)
   const opens = (button, text) => {
     cy.contains('h3 button', button).scrollIntoView().click();
     cy.contains('h3 button', button)
       .should('have.attr', 'aria-expanded', 'true')
       .invoke('attr', 'aria-controls')
-      .then((id) => cy.get(`#${id}`).scrollIntoView().should('be.visible').and('contain', text));
+      .then((id) => cy.get(`#${id}`).should('be.visible').and('contain', text));
   };
 
   it('FE-20 the feature list opens one part at a time', () => {
@@ -121,7 +122,8 @@ describe('public home page', () => {
     opens('Staff', 'Send orders for approval');
   });
 
-  [[1280, 800], [375, 667], [320, 568]].forEach(([width, height]) => {
+  // 305 = a 320px screen where the scrollbar takes 15px, as on Windows and Linux
+  [[1280, 800], [375, 667], [360, 640], [320, 568], [305, 568]].forEach(([width, height]) => {
     it(`FE-21 at ${width}px wide nothing sticks out sideways`, () => {
       cy.viewport(width, height);
       cy.contains('main a', 'Sign in').scrollIntoView();
@@ -136,6 +138,14 @@ describe('public home page', () => {
           .filter((el) => el.scrollWidth > el.clientWidth + 1 && win.getComputedStyle(el).display !== 'inline')
           .map((el) => el.textContent.trim().slice(0, 40));
         expect(cut, 'text that does not fit').to.deep.equal([]);
+        const outside = [...doc.querySelectorAll('a[href], button')]
+          .filter((el) => el.offsetParent !== null && !el.closest('.sr-only'))
+          .filter((el) => {
+            const { left, right } = el.getBoundingClientRect();
+            return left < -1 || right > doc.clientWidth + 1;
+          })
+          .map((el) => el.textContent.trim().slice(0, 40));
+        expect(outside, 'buttons and links cut off at the side').to.deep.equal([]);
       });
     });
   });

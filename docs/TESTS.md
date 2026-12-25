@@ -10,7 +10,7 @@ Each run has six jobs, and each one shows its own green ✓ or red ✗:
 |---|---|---|---|
 | 1. Backend tests | Jest + Supertest | Business rules and every API endpoint: status codes, validation, role checks, search/sort/paging, security headers, XSS clean-up. The database is replaced with fakes, so the tests are fast and repeatable. | 170 |
 | 2. Database tests | Jest + a real MariaDB | The real SQL: stock changes, rollback, people ordering at the same moment, approvals, search and paging, SQL injection attempts, hashed passwords, the audit log | 35 |
-| 3. Browser tests | Cypress + axe-core | A real browser that logs in and clicks through the app like a user, plus WCAG checks on every page. **A video of every test is saved** (open the run → *Artifacts* → `cypress-videos`). | 51 |
+| 3. Browser tests | Cypress + axe-core | A real browser that logs in and clicks through the app like a user, plus WCAG checks on every page. **A video of every test is saved** (open the run → *Artifacts* → `cypress-videos`). | 53 |
 | 4. Accessibility | Puppeteer + Lighthouse | Real Tab / Enter key presses through the app, and a Lighthouse accessibility score of 90 or more (reports saved as `lighthouse-reports`) | 11 checks |
 | 5. Security scan | OWASP ZAP | Sends SQL injection, XSS and other attacks to every API endpoint (from `docs/openapi.yaml`). Fails on any High risk. Report saved as `zap-report` | 120+ rules |
 | 6. Performance | Artillery | 20 users for 60 seconds, and 10 orders placed at the same moment. Checks response times, errors and that no stock is lost (reports saved as `performance-reports`) | 5 checks |
@@ -72,7 +72,7 @@ Every test ID in the proposal is automated and passes on every push.
 | FE-18 | Public home page: shown at `/` when signed out, Sign in links, unknown addresses, no API calls *(added)* | `client/cypress/e2e/home.cy.js` | ✅ |
 | FE-19 | Home page stockroom example: in stock → low → out of stock, then a delivery *(added)* | `client/cypress/e2e/home.cy.js` | ✅ |
 | FE-20 | Home page approve / decline example (only an approval takes stock), feature list, roles and motion switch *(added)* | `client/cypress/e2e/home.cy.js` | ✅ |
-| FE-21 | Home page fits at 1280, 375 and 320 px wide, no sideways scroll *(added)* | `client/cypress/e2e/home.cy.js` | ✅ |
+| FE-21 | Home page fits at 1280, 375, 360, 320 and 305 px wide: no sideways scroll, no button cut off *(added)* | `client/cypress/e2e/home.cy.js` | ✅ |
 | *(added)* | An expired login on the dashboard goes to the login page, not to the home page | `client/cypress/e2e/home.cy.js` | ✅ |
 
 ### Security tests (SEC, reqs 3.1.1 – 3.2.4)
